@@ -1,0 +1,147 @@
+<!--
+BEFORE: Using cookies to store draft data (4 KB limit, sent with every request).
+AFTER: Using localStorage for draft data (10 MB, no network overhead).
+
+Open this file in a browser and use DevTools → Application → Local Storage
+to see the data being stored.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web Storage Demo — Bug Report Draft</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        input, textarea, select { width: 100%; padding: 8px; margin-top: 4px; }
+        button { margin-top: 20px; padding: 10px 20px; cursor: pointer; }
+        .info { background: #eef; padding: 10px; border-radius: 4px; margin-top: 20px; }
+        .note { background: #ffe; padding: 10px; border-left: 4px solid #fa0; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>Bug Report Draft</h1>
+    <p>Data saved in <strong>localStorage</strong> — close and reopen the browser to see it restored.</p>
+
+    <div class="note">
+        <strong>BEFORE (cookies):</strong> 4 KB limit, sent with every HTTP request, string-only API.<br>
+        <strong>AFTER (localStorage):</strong> 10 MB limit, no network overhead, key-value API.
+    </div>
+
+    <form id="bugForm">
+        <label for="title">Bug Title</label>
+        <input type="text" id="title" placeholder="e.g., Login button not working">
+
+        <label for="description">Description</label>
+        <textarea id="description" rows="4" placeholder="Describe the bug..."></textarea>
+
+        <label for="severity">Severity</label>
+        <select id="severity">
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+        </select>
+
+        <label for="project">Project</label>
+        <input type="text" id="project" placeholder="e.g., BugZot Web App">
+    </form>
+
+    <button onclick="saveDraft()">💾 Save Draft</button>
+    <button onclick="submitBug()">📤 Submit Bug Report</button>
+    <button onclick="clearDraft()">🗑️ Clear Draft</button>
+
+    <div class="info" id="info">
+        <strong>Storage Status:</strong> <span id="status">No draft saved yet.</span>
+    </div>
+
+    <hr>
+    <h2>Session Storage Demo</h2>
+    <p>Data saved in <strong>sessionStorage</strong> — close this tab to see it cleared.</p>
+    <label for="sessionInput">Temporary Note:</label>
+    <input type="text" id="sessionInput" placeholder="This will be cleared when you close the tab">
+    <button onclick="saveSession()">💾 Save to Session</button>
+    <button onclick="loadSession()">📖 Load from Session</button>
+    <p><span id="sessionDisplay"></span></p>
+
+    <script>
+        // ==================== LOCAL STORAGE ====================
+
+        // Auto-save draft on field change
+        function autoSaveDraft() {
+            var draft = {
+                title: document.getElementById("title").value,
+                description: document.getElementById("description").value,
+                severity: document.getElementById("severity").value,
+                project: document.getElementById("project").value,
+                savedAt: new Date().toLocaleString()
+            };
+            localStorage.setItem("bugzot_draft", JSON.stringify(draft));
+            document.getElementById("status").textContent =
+                "Draft auto-saved at " + draft.savedAt;
+        }
+
+        // Restore draft on page load
+        function restoreDraft() {
+            var saved = localStorage.getItem("bugzot_draft");
+            if (saved) {
+                var draft = JSON.parse(saved);
+                document.getElementById("title").value = draft.title || "";
+                document.getElementById("description").value = draft.description || "";
+                document.getElementById("severity").value = draft.severity || "medium";
+                document.getElementById("project").value = draft.project || "";
+                document.getElementById("status").textContent =
+                    "Draft restored from " + draft.savedAt;
+            }
+        }
+
+        function saveDraft() {
+            autoSaveDraft();
+            alert("Draft saved to localStorage!");
+        }
+
+        function submitBug() {
+            var draft = localStorage.getItem("bugzot_draft");
+            if (draft) {
+                var data = JSON.parse(draft);
+                console.log("Submitting bug report:", data);
+                // In a real app: fetch("/api/bugs", { method: "POST", body: JSON.stringify(data) })
+                alert("Bug report submitted!\n\nTitle: " + data.title + "\nDescription: " + data.description);
+                clearDraft();
+            } else {
+                alert("No draft to submit. Fill in the form first.");
+            }
+        }
+
+        function clearDraft() {
+            localStorage.removeItem("bugzot_draft");
+            document.getElementById("bugForm").reset();
+            document.getElementById("status").textContent = "Draft cleared.";
+        }
+
+        // Wire auto-save to all form fields
+        document.querySelectorAll("#bugForm input, #bugForm textarea, #bugForm select")
+            .forEach(function(el) { el.addEventListener("change", autoSaveDraft); });
+
+        // Restore draft on page load
+        window.onload = restoreDraft;
+
+
+        // ==================== SESSION STORAGE ====================
+
+        function saveSession() {
+            var value = document.getElementById("sessionInput").value;
+            sessionStorage.setItem("temp_note", value);
+            alert("Saved to sessionStorage: " + value);
+        }
+
+        function loadSession() {
+            var value = sessionStorage.getItem("temp_note");
+            document.getElementById("sessionDisplay").textContent =
+                value ? "Session value: " + value : "Nothing saved in this session.";
+        }
+
+        // Load session data on page load
+        loadSession();
+    </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!--
+BEFORE: 6 separate script tags → 6 HTTP requests.
+
+Each request has network latency overhead (DNS, TCP, TLS, round trip).
+On a high-latency connection, this adds 500-1000ms of overhead.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My App - Before Bundling</title>
+</head>
+<body>
+    <h1>Slow Page — Many Script Tags</h1>
+    <p>Each script tag below = 1 HTTP request:</p>
+    <ul>
+        <li>jquery.js (87 KB)</li>
+        <li>image-loader.js (12 KB)</li>
+        <li>slideshow.js (25 KB)</li>
+        <li>input-validator.js (8 KB)</li>
+        <li>analytics.js (15 KB)</li>
+        <li>chat.js (60 KB)</li>
+    </ul>
+    <p>Total: 6 requests + 207 KB + ~600ms latency overhead</p>
+
+    <!-- 6 separate script tags = 6 separate HTTP requests -->
+    <script src="js/jquery.js"></script>
+    <script src="js/image-loader.js"></script>
+    <script src="js/slideshow.js"></script>
+    <script src="js/input-validator.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>

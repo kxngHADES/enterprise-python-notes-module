@@ -1,0 +1,38 @@
+<!--
+BEFORE: Loading ALL scripts on EVERY page.
+
+Total: 440 KB of JS/CSS loaded even on pages that don't need most of it.
+-->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My App</title>
+    <link rel="stylesheet" href="/css/bootstrap.css">     <!-- 150 KB -->
+    <link rel="stylesheet" href="/css/chart.css">         <!-- 20 KB — only reports -->
+    <link rel="stylesheet" href="/css/calendar.css">      <!-- 15 KB — only calendar -->
+
+    <!-- @import forces serial loading -->
+    <style>
+        @import url("/css/reset.css");       <!-- 10 KB -->
+        @import url("/css/layout.css");      <!-- 25 KB -->
+        @import url("/css/theme.css");       <!-- 30 KB -->
+    </style>
+</head>
+<body>
+    <h1>Welcome to the Dashboard</h1>
+    <p>This page only needs basic styling, but we loaded:</p>
+    <ul>
+        <li>Chart library (only needed on /reports)</li>
+        <li>Calendar library (only needed on /calendar)</li>
+        <li>All scripts via @import (forces sequential loading)</li>
+    </ul>
+
+    <script src="/js/jquery.js"></script>                 <!-- 87 KB -->
+    <script src="/js/bootstrap.js"></script>              <!-- 68 KB -->
+    <script src="/js/chart.js"></script>                  <!-- 150 KB — unnecessary -->
+    <script src="/js/calendar.js"></script>               <!-- 45 KB — unnecessary -->
+    <script src="/js/uploader.js"></script>               <!-- 30 KB — unnecessary -->
+    <script src="/js/chat.js"></script>                   <!-- 60 KB — unnecessary -->
+    <!-- Total: 440 KB loaded for a simple dashboard! -->
+</body>
+</html>

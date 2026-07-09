@@ -1,0 +1,31 @@
+<!--
+AFTER: Single bundled script → 1 HTTP request.
+
+All JS files combined into bundle.js using Browserify.
+Only 1 request = 1x latency overhead instead of 6x.
+Cached on subsequent visits!
+-->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My App - After Bundling</title>
+</head>
+<body>
+    <h1>Fast Page — Bundled Scripts</h1>
+    <p>All scripts combined into one file:</p>
+    <ul>
+        <li>bundle.js (207 KB — same total, 1 request instead of 6)</li>
+    </ul>
+    <p>First visit: ~500ms (1 request with 207 KB)</p>
+    <p>Subsequent visits: ~5ms (served from cache)</p>
+
+    <!-- Single bundle = 1 HTTP request instead of 6 -->
+    <script src="js/bundle.js"></script>
+
+    <!--
+    To create bundle.js from the individual files:
+    browserify jquery.js image-loader.js slideshow.js \\
+               input-validator.js analytics.js chat.js > bundle.js
+    -->
+</body>
+</html>
